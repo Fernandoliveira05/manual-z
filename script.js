@@ -33,7 +33,7 @@ document.querySelectorAll('a[href^="#capitulo-"]').forEach(link => {
 });
 
 const revealTargets = document.querySelectorAll(
-  ".data-interlude, .manifesto, .chapter-index, .closing, .chapter-next"
+  ".data-interlude, .manifesto, .lede, .closing, .chapter-next"
 );
 revealTargets.forEach(el => el.classList.add("reveal"));
 
@@ -71,7 +71,7 @@ if ("IntersectionObserver" in window) {
 // Cinematic video: sharp when centered, blurs as it leaves viewport
 function updateCinematicVideos() {
   document.querySelectorAll('.video-cinematic').forEach(el => {
-    const video = el.querySelector('video');
+    const video = el.querySelector('video, img');
     if (!video) return;
     const rect = el.getBoundingClientRect();
     const vh = window.innerHeight;
@@ -84,19 +84,41 @@ function updateCinematicVideos() {
 window.addEventListener('scroll', updateCinematicVideos, {passive:true});
 updateCinematicVideos();
 
-// Chapter gate: next chapter only unlocks on click, not scroll
-document.querySelectorAll('.chapter-next').forEach(btn => {
-  btn.addEventListener('click', e => {
-    const href = btn.getAttribute('href');
-    if (!href?.startsWith('#')) return;
-    const target = document.getElementById(href.slice(1));
-    if (!target?.classList.contains('chapter-locked')) return;
+// Chapter gate: chapters unlock on click (never on scroll). Jumping to a chapter also unlocks the ones before it.
+function unlockFor(target) {
+  const chapter = Number(target.dataset.chapter);
+  const sections = chapter
+    ? chapterSections.filter(s => Number(s.dataset.chapter) <= chapter)
+    : [target];
+  let unlocked = false;
+  sections.forEach(s => {
+    if (!s.classList.contains('chapter-locked')) return;
+    s.classList.remove('chapter-locked');
+    s.classList.add('chapter-unlocking');
+    unlocked = true;
+  });
+  return unlocked;
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const id = link.getAttribute('href').slice(1);
+    const target = id && document.getElementById(id);
+    if (!target || !unlockFor(target)) return;
     e.preventDefault();
-    target.classList.remove('chapter-locked');
-    target.classList.add('chapter-unlocking');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      target.scrollIntoView({behavior:'smooth', block:'start'});
-    }));
+    void target.offsetHeight;
+    target.scrollIntoView({behavior:'smooth', block:'start'});
   });
 });
+
+// Navbar turns solid once the cover has scrolled under it.
+const topbar = document.querySelector('.topbar');
+const hero = document.querySelector('.hero');
+if (topbar && hero && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    topbar.classList.toggle('is-scrolled', !entry.isIntersecting);
+  }, {rootMargin: `-${topbar.offsetHeight}px 0px 0px 0px`}).observe(hero);
+} else {
+  topbar?.classList.add('is-scrolled');
+}
 

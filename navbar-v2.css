@@ -1,0 +1,29 @@
+/* Navbar v2 — ativada pela classe "nav-v2" no <body>. Remova a classe para voltar à navbar original (styles.css). */
+.nav-v2 .topbar{position:fixed;left:0;right:0;top:0;background:transparent;border-bottom:1px solid transparent;color:#fbf8f8;transition:background-color .35s ease,color .35s ease,border-color .35s ease,-webkit-backdrop-filter .35s ease,backdrop-filter .35s ease}
+.nav-v2 .topbar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(23,23,23,.34),rgba(23,23,23,0));transition:opacity .35s ease}
+.nav-v2 .topbar.is-scrolled{background:rgba(232,213,216,.8);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom-color:rgba(23,23,23,.08);color:var(--ink)}
+.nav-v2 .topbar.is-scrolled::before{opacity:0}
+
+.nav-v2 .brand-mark{background:#fbf8f8;color:var(--coral);font-weight:700;transition:background-color .35s ease,color .35s ease}
+.nav-v2 .brand b{color:inherit;transition:color .35s ease}
+.nav-v2 .topbar.is-scrolled .brand-mark{background:var(--coral);color:#fbf8f8}
+.nav-v2 .topbar.is-scrolled .brand b{color:var(--coral)}
+
+.nav-v2 .desktop-nav{gap:30px;letter-spacing:.08em}
+.nav-v2 .desktop-nav a{position:relative;padding:6px 0;opacity:.82}
+.nav-v2 .desktop-nav a:hover,.nav-v2 .desktop-nav a.active{opacity:1}
+.nav-v2 .desktop-nav a::after,.nav-v2 .desktop-nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.nav-v2 .desktop-nav a:hover::after{transform:scaleX(1)}
+.nav-v2 .desktop-nav a.active{color:inherit}
+.nav-v2 .topbar.is-scrolled .desktop-nav a.active::after{background:var(--coral);transform:scaleX(1)}
+
+.nav-v2 .hero{min-height:100svh;padding-top:96px}
+
+@media(max-width:760px){
+ .nav-v2 .menu-toggle span{background:currentColor;transition:background-color .35s ease}
+ .nav-v2 .topbar:has(+ .mobile-menu.open){background:var(--ink);color:#fbf8f8;border-bottom-color:transparent}
+ .nav-v2 .topbar:has(+ .mobile-menu.open)::before{opacity:0}
+ .nav-v2 .topbar:has(+ .mobile-menu.open) .brand-mark{background:var(--coral);color:#fbf8f8}
+ .nav-v2 .topbar:has(+ .mobile-menu.open) .brand b{color:var(--coral)}
+ .nav-v2 .hero{min-height:92svh;padding-top:80px}
+}
