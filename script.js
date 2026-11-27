@@ -12,28 +12,25 @@ window.addEventListener("scroll", updateProgress, {passive:true});
 window.addEventListener("resize", updateProgress);
 updateProgress();
 
-menuToggle?.addEventListener("click", () => {
-  const isOpen = mobileMenu.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Fechar navegação" : "Abrir navegação");
-});
-mobileMenu?.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    mobileMenu.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  });
-});
+function setMenuOpen(open) {
+  mobileMenu.classList.toggle("open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Fechar navegação" : "Abrir navegação");
+}
 
-// Smooth handoff: chapter links close the mobile menu and land at the chapter heading.
-document.querySelectorAll('a[href^="#capitulo-"]').forEach(link => {
-  link.addEventListener("click", () => {
-    mobileMenu?.classList.remove("open");
-    menuToggle?.setAttribute("aria-expanded", "false");
-  });
+menuToggle.addEventListener("click", () => setMenuOpen(!mobileMenu.classList.contains("open")));
+mobileMenu.addEventListener("click", event => {
+  if (event.target.closest("a")) setMenuOpen(false);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && mobileMenu.classList.contains("open")) {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
 });
 
 const revealTargets = document.querySelectorAll(
-  ".data-interlude, .manifesto, .lede, .closing, .chapter-next"
+  ".data-interlude, .manifesto, .lede, .closing"
 );
 revealTargets.forEach(el => el.classList.add("reveal"));
 
@@ -81,8 +78,21 @@ function updateCinematicVideos() {
     video.style.opacity = String(1 - p * 0.65);
   });
 }
-window.addEventListener('scroll', updateCinematicVideos, {passive:true});
-updateCinematicVideos();
+const cinematicEffects = matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
+function syncCinematicEffects() {
+  if (cinematicEffects.matches) {
+    window.addEventListener("scroll", updateCinematicVideos, { passive: true });
+    updateCinematicVideos();
+  } else {
+    window.removeEventListener("scroll", updateCinematicVideos);
+    document.querySelectorAll(".video-cinematic :is(img, video)").forEach(media => {
+      media.style.removeProperty("filter");
+      media.style.removeProperty("opacity");
+    });
+  }
+}
+cinematicEffects.addEventListener("change", syncCinematicEffects);
+syncCinematicEffects();
 
 // Chapter gate: chapters unlock on click (never on scroll). Jumping to a chapter also unlocks the ones before it.
 function unlockFor(target) {
