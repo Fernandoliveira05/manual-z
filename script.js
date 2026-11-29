@@ -95,31 +95,20 @@ cinematicEffects.addEventListener("change", syncCinematicEffects);
 syncCinematicEffects();
 
 // Chapter gate: chapters unlock on click (never on scroll). Jumping to a chapter also unlocks the ones before it.
-function unlockFor(target) {
-  const chapter = Number(target.dataset.chapter);
-  const sections = chapter
-    ? chapterSections.filter(s => Number(s.dataset.chapter) <= chapter)
-    : [target];
-  let unlocked = false;
-  sections.forEach(s => {
-    if (!s.classList.contains('chapter-locked')) return;
-    s.classList.remove('chapter-locked');
-    s.classList.add('chapter-unlocking');
-    unlocked = true;
-  });
-  return unlocked;
+function unlockChapter(hash) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target?.matches(".story-section")) return;
+  for (const section of chapterSections) {
+    section.classList.remove("chapter-locked");
+    if (section === target) break;
+  }
 }
 
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener('click', e => {
-    const id = link.getAttribute('href').slice(1);
-    const target = id && document.getElementById(id);
-    if (!target || !unlockFor(target)) return;
-    e.preventDefault();
-    void target.offsetHeight;
-    target.scrollIntoView({behavior:'smooth', block:'start'});
-  });
+// Reveal the destination before the browser follows the fragment link.
+document.querySelectorAll('a[href^="#capitulo-"]').forEach(link => {
+  link.addEventListener("click", () => unlockChapter(link.hash));
 });
+unlockChapter(location.hash);
 
 // Navbar turns solid once the cover has scrolled under it.
 const topbar = document.querySelector('.topbar');
